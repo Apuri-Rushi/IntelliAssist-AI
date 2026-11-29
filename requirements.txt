@@ -1,0 +1,14 @@
+# IntelliAssist AI - runtime dependencies
+# Target interpreter: Python 3.10.11
+#
+# Phase 0 (installed)
+streamlit==1.65.0
+python-dotenv==1.2.4
+google-genai==2.33.0
+
+# Added in later phases (NOT installed yet):
+#   pypdf, python-docx          -> Phase 1 (document loading)
+#   langchain-text-splitters    -> Phase 2 (chunking)
+#   sentence-transformers       -> Phase 3 (CPU embeddings)
+#   faiss-cpu                   -> Phase 3 (vector store)
+#   langchain                   -> Phase 4 (RAG pipeline)

@@ -1,0 +1,42 @@
+# --- Secrets -------------------------------------------------------------
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# --- Python --------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Virtual environments ------------------------------------------------
+.venv/
+venv/
+env/
+
+# --- Generated application data ------------------------------------------
+data/uploads/*
+!data/uploads/.gitkeep
+data/vector_store/*
+!data/vector_store/.gitkeep
+*.faiss
+*.index
+
+# --- Reference material --------------------------------------------------
+# The original brief folder is kept locally; copies live in docs/reference/.
+# The PDFs are third-party (LaunchED, "All Rights Reserved") and are not
+# committed by default. Remove these lines if you want them in the repo.
+Artificial Intelligence Major Project/
+docs/reference/*.pdf
+
+# --- Editors / OS --------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
