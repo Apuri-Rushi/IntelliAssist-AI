@@ -1,0 +1,26 @@
+{
+  "description": "Semantic retrieval test set built from the two reference PDFs in docs/reference/. Each answer appears explicitly in the documents. Questions are paraphrased so they do not simply repeat the document wording. A retrieved chunk is correct when it comes from `source`, is on one of the expected pages and contains the expected text.",
+  "documents": {
+    "brief": "Artificial Intelligence Major Capstone Project 3.pdf",
+    "guidelines": "Capstone_Project_Submission_Guidelines_July _2026.pdf"
+  },
+  "questions": [
+    {"id": "B1", "question": "Which vector database options are suggested for the project?", "source": "brief", "expected": [{"page": 1, "contains": "FAISS / ChromaDB"}]},
+    {"id": "B2", "question": "Which platforms can the application be deployed on?", "source": "brief", "expected": [{"page": 1, "contains": "Streamlit Cloud / Render"}]},
+    {"id": "B3", "question": "What kinds of files can users upload to the assistant?", "source": "brief", "expected": [{"page": 1, "contains": "PDF/TXT/DOCX"}]},
+    {"id": "B4", "question": "What problem does IntelliAssist AI try to solve?", "source": "brief", "expected": [{"page": 1, "contains": "struggle to manage and search"}]},
+    {"id": "B5", "question": "What do I have to hand in at the end of the project?", "source": "brief", "expected": [{"page": 2, "contains": "PPT Presentation"}]},
+    {"id": "B6", "question": "What skills will I gain by completing this project?", "source": "brief", "expected": [{"page": 2, "contains": "Build an end-to-end AI application"}]},
+    {"id": "B7", "question": "What are the steps for building the system?", "source": "brief", "expected": [{"page": 2, "contains": "Build RAG pipeline using LangChain"}]},
+    {"id": "G1", "question": "What is the last date to submit the capstone project?", "source": "guidelines", "expected": [{"page": 4, "contains": "Submission Deadline: 10th Oct 2026"}]},
+    {"id": "G2", "question": "In which file format should the demonstration video be saved?", "source": "guidelines", "expected": [{"page": 3, "contains": "MP4 format"}]},
+    {"id": "G3", "question": "What personal details should I mention when introducing myself in the video?", "source": "guidelines", "expected": [{"page": 1, "contains": "Full Name"}, {"page": 2, "contains": "College Name"}]},
+    {"id": "G4", "question": "Who should I tag in my LinkedIn post?", "source": "guidelines", "expected": [{"page": 3, "contains": "Tag your HOD"}]},
+    {"id": "G5", "question": "How can I contact the support team?", "source": "guidelines", "expected": [{"page": 4, "contains": "support@launched.org.in"}]},
+    {"id": "G6", "question": "What sharing setting should the Google Drive project folder use?", "source": "guidelines", "expected": [{"page": 1, "contains": "Anyone with the link can view"}]},
+    {"id": "G7", "question": "Can I explain the project in Hindi instead of English?", "source": "guidelines", "expected": [{"page": 2, "contains": "English or Hindi"}]},
+    {"id": "G8", "question": "What links must be included in the final submission form?", "source": "guidelines", "expected": [{"page": 4, "contains": "Google Drive link to your completed project folder"}]},
+    {"id": "G9", "question": "How long should the demonstration video be?", "source": "guidelines", "expected": [{"page": 1, "contains": "5–10 minutes"}, {"page": 2, "contains": "5 to 10 minutes"}]},
+    {"id": "G10", "question": "What should I do after writing the Google review?", "source": "guidelines", "expected": [{"page": 3, "contains": "take a screenshot of your Google Review"}]}
+  ]
+}

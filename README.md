@@ -1,8 +1,9 @@
 # IntelliAssist AI – Smart Document AI Assistant
 
-> **Status: Phase 1 – document processing.** Uploading PDF/TXT/DOCX files, text
-> extraction, preprocessing and chunking work. **Embeddings, search and the AI chatbot
-> are not implemented yet.** See [Development phases](#development-phases).
+> **Status: Phase 2 – semantic search.** Document processing (PDF/TXT/DOCX), embeddings,
+> a persistent FAISS vector index and semantic search work. **The Gemini-powered RAG
+> chatbot, summarisation and sentiment/intent analysis are not implemented yet.** See
+> [Development phases](#development-phases).
 
 ## Overview
 
@@ -83,6 +84,34 @@ uploaded bytes ─► validate (type, size) ─► load_pdf / load_txt / load_do
   per file.
 - Chunk size and overlap are set in `config/settings.py` and can be overridden per call.
 
+### Embeddings and semantic search (Phase 2)
+
+```
+chunks ─► Embedder (all-MiniLM-L6-v2, CPU, batched, L2-normalised, 384-dim)
+       ─► VectorStore: faiss.IndexFlatIP  +  aligned metadata list (entries[i] ↔ vector i)
+       ─► save: data/vector_store/index.faiss + metadata.json (atomic, checksummed)
+
+query ─► validate ─► embed ─► FAISS top-k ─► {text, source, page, chunk_index, cosine score}
+```
+
+- **Model:** `sentence-transformers/all-MiniLM-L6-v2`. It is loaded lazily, once per
+  process. The first use downloads it (~90 MB) to the Hugging Face cache, and later
+  runs work offline.
+- **Similarity:** vectors are normalised, so the FAISS inner product is the cosine
+  similarity. Search is exact rather than approximate.
+- **Multiple documents:** each document gets a content-based `doc_id`.
+  - Re-indexing identical content is skipped without re-embedding.
+  - A changed file with the same name replaces its old version.
+  - Documents can be removed individually, and the index is rebuilt to keep vectors
+    and metadata aligned.
+- **Persistence:** the metadata is stored as JSON, never pickle.
+  - Before FAISS reads the index file, the loader checks the format version, model
+    name, dimension, entry count, entry schema and the SHA-256 of the index file.
+  - Corrupted or mismatched files are rejected with a "rebuild the index" message.
+- **Privacy:** original files are never saved. The index **does** store chunk text so
+  that results can be shown; use **Clear index** in the app to delete it.
+  `data/vector_store/` is git-ignored.
+
 ### Project structure
 
 ```
@@ -92,7 +121,8 @@ IntelliAssist-AI/
 ├── .env.example            # template for local secrets (copy to .env)
 ├── config/settings.py      # environment-based settings
 ├── .streamlit/config.toml  # Streamlit server settings (upload size limit)
-├── core/                   # loading, chunking, processing, embeddings, vector store, LLM, RAG
+├── core/                   # loading, chunking, processing, embeddings, vector store, retriever, LLM, RAG
+├── evaluation/             # retrieval test set, evaluation script and results
 ├── features/               # summariser, sentiment, intent
 ├── utils/chat_history.py   # conversation history
 ├── data/uploads/           # uploaded files (git-ignored)
@@ -140,7 +170,18 @@ streamlit run app.py
 
 Then open http://localhost:8501, upload documents in the sidebar and click
 **Process Documents**. The **Documents** page shows totals, a preview of the
-extracted text and a browser for the chunks and their metadata.
+extracted text and a browser for the chunks and their metadata. On the
+**Semantic Search** page, click **Index processed documents**, then search in natural
+language.
+
+Evaluate retrieval on the reference PDFs (they must be in `docs/reference/`):
+
+```powershell
+python -m evaluation.evaluate_retrieval
+```
+
+The results are written to
+[evaluation/retrieval_results.md](evaluation/retrieval_results.md).
 
 Run the tests:
 
@@ -153,9 +194,9 @@ python -m unittest discover -s tests -t . -v
 - [x] Document upload (PDF / TXT / DOCX)
 - [x] Text extraction and preprocessing
 - [x] Chunking with source/page metadata
-- [ ] Embedding generation (Sentence Transformers, CPU)
-- [ ] FAISS vector store
-- [ ] Semantic search
+- [x] Embedding generation (Sentence Transformers, CPU)
+- [x] FAISS vector store with persistence
+- [x] Semantic search with similarity scores
 - [ ] RAG chatbot using Gemini
 - [ ] Context-aware answers with source citations
 - [ ] Document summarisation
@@ -170,7 +211,7 @@ python -m unittest discover -s tests -t . -v
 |---|---|---|
 | 0 | Project foundation: structure, config, security, UI shell, README | ✅ Done |
 | 1 | Document upload, text extraction, preprocessing and chunking | ✅ Done |
-| 2 | Embeddings and FAISS vector store, semantic search | Planned |
+| 2 | Embeddings and FAISS vector store, semantic search | ✅ Done |
 | 3 | Gemini integration, RAG chatbot, citations, conversation history | Planned |
 | 4 | Document summarisation | Planned |
 | 5 | Sentiment and intent analysis | Planned |

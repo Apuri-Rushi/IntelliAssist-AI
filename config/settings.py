@@ -28,6 +28,15 @@ MAX_UPLOAD_MB = 20
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 150
 
+# Embeddings (CPU). Vectors are L2-normalised so inner product == cosine similarity.
+EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+EMBEDDING_DIMENSION = 384
+EMBEDDING_BATCH_SIZE = 32
+
+# Semantic search
+DEFAULT_TOP_K = 5
+MAX_TOP_K = 20
+
 # Values copied verbatim from .env.example are treated as "not configured".
 _PLACEHOLDERS = {"", "your_api_key_here", "your_selected_model"}
 
