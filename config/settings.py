@@ -21,6 +21,12 @@ UPLOAD_DIR = DATA_DIR / "uploads"
 VECTOR_STORE_DIR = DATA_DIR / "vector_store"
 
 SUPPORTED_EXTENSIONS = ("pdf", "txt", "docx")
+# Keep in sync with server.maxUploadSize in .streamlit/config.toml
+MAX_UPLOAD_MB = 20
+
+# Text chunking defaults (characters). Overridable per call.
+CHUNK_SIZE = 1000
+CHUNK_OVERLAP = 150
 
 # Values copied verbatim from .env.example are treated as "not configured".
 _PLACEHOLDERS = {"", "your_api_key_here", "your_selected_model"}

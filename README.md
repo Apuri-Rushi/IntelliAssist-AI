@@ -1,8 +1,8 @@
 # IntelliAssist AI – Smart Document AI Assistant
 
-> **Status: Phase 0 – project foundation.** The project structure, configuration and a
-> Streamlit UI shell are in place. **No AI features are implemented yet.** See
-> [Development phases](#development-phases).
+> **Status: Phase 1 – document processing.** Uploading PDF/TXT/DOCX files, text
+> extraction, preprocessing and chunking work. **Embeddings, search and the AI chatbot
+> are not implemented yet.** See [Development phases](#development-phases).
 
 ## Overview
 
@@ -63,6 +63,26 @@ No GPU is required. Embedding models are chosen to run on CPU.
                     config/settings  (env vars, paths – no hard-coded secrets)
 ```
 
+### Document processing (Phase 1)
+
+```
+uploaded bytes ─► validate (type, size) ─► load_pdf / load_txt / load_docx ─► clean_text
+              ─► records  {"text", "metadata": {source, file_type, page}}
+              ─► RecursiveCharacterTextSplitter (1000 chars, 150 overlap)
+              ─► chunks   {"text", "metadata": {source, file_type, page, chunk_index}}
+```
+
+- **PDF:** one record per page with its original page number. Blank or scanned pages
+  are skipped and listed in a warning. Corrupted and password-protected files give a
+  clear error.
+- **TXT:** UTF-8 (with or without a BOM) and UTF-16 with a BOM, with fallback to
+  Windows-1252 and then Latin-1. Empty and binary files are rejected.
+- **DOCX:** paragraphs and tables in document order. Table rows become
+  `cell | cell`.
+- Uploads are processed **in memory** and are not saved to disk. The limit is 20 MB
+  per file.
+- Chunk size and overlap are set in `config/settings.py` and can be overridden per call.
+
 ### Project structure
 
 ```
@@ -71,7 +91,8 @@ IntelliAssist-AI/
 ├── requirements.txt
 ├── .env.example            # template for local secrets (copy to .env)
 ├── config/settings.py      # environment-based settings
-├── core/                   # loading, chunking, embeddings, vector store, LLM, RAG
+├── .streamlit/config.toml  # Streamlit server settings (upload size limit)
+├── core/                   # loading, chunking, processing, embeddings, vector store, LLM, RAG
 ├── features/               # summariser, sentiment, intent
 ├── utils/chat_history.py   # conversation history
 ├── data/uploads/           # uploaded files (git-ignored)
@@ -117,7 +138,9 @@ displays the key; the sidebar only shows whether it is configured.
 streamlit run app.py
 ```
 
-Then open http://localhost:8501.
+Then open http://localhost:8501, upload documents in the sidebar and click
+**Process Documents**. The **Documents** page shows totals, a preview of the
+extracted text and a browser for the chunks and their metadata.
 
 Run the tests:
 
@@ -127,9 +150,9 @@ python -m unittest discover -s tests -t . -v
 
 ## Planned features
 
-- [ ] Document upload (PDF / TXT / DOCX)
-- [ ] Text extraction and preprocessing
-- [ ] Chunking
+- [x] Document upload (PDF / TXT / DOCX)
+- [x] Text extraction and preprocessing
+- [x] Chunking with source/page metadata
 - [ ] Embedding generation (Sentence Transformers, CPU)
 - [ ] FAISS vector store
 - [ ] Semantic search
@@ -146,13 +169,12 @@ python -m unittest discover -s tests -t . -v
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Project foundation: structure, config, security, UI shell, README | ✅ Done |
-| 1 | Document upload and text extraction (PDF/TXT/DOCX) | Planned |
-| 2 | Text preprocessing and chunking | Planned |
-| 3 | Embeddings and FAISS vector store, semantic search | Planned |
-| 4 | Gemini integration, RAG chatbot, citations, conversation history | Planned |
-| 5 | Document summarisation | Planned |
-| 6 | Sentiment and intent analysis | Planned |
-| 7 | Testing, evaluation, deployment (Streamlit Cloud / Render) | Planned |
+| 1 | Document upload, text extraction, preprocessing and chunking | ✅ Done |
+| 2 | Embeddings and FAISS vector store, semantic search | Planned |
+| 3 | Gemini integration, RAG chatbot, citations, conversation history | Planned |
+| 4 | Document summarisation | Planned |
+| 5 | Sentiment and intent analysis | Planned |
+| 6 | Testing, evaluation, deployment (Streamlit Cloud / Render) | Planned |
 
 ## Project deliverables
 
